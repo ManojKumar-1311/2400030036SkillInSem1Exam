@@ -1,0 +1,113 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+
+// Define the API endpoint
+const API_URL = 'https://jsonplaceholder.typicode.com/posts';
+
+const AddPost = () => {
+  // 1. State for form inputs (title and body)
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  // 2. State for handling the submission status/message
+  const [message, setMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  /**
+   * Handles the form submission logic.
+   * @param {Event} e - The form submission event.
+   */
+  const handleSubmit = async (e) => {
+    e.preventDefault(); // Prevent default browser form submission
+
+    // Clear previous messages and set submitting state
+    setMessage('');
+    setIsSubmitting(true);
+
+    // Data object to send in the POST request
+    const newPost = {
+      title,
+      body,
+      userId: 1, // jsonplaceholder requires a userId for a new post
+    };
+
+    try {
+      // 3. Use axios.post to send the data
+      const response = await axios.post(API_URL, newPost);
+
+      // Log the full response to the console
+      console.log('Post created successfully. Response data:', response.data);
+
+      // Show success message to the user
+      setMessage(`✅ Success! Post ID: ${response.data.id} created.`);
+
+      // Clear the form fields upon successful submission
+      setTitle('');
+      setBody('');
+
+    } catch (error) {
+      // Log the error and show a user-friendly message
+      console.error('Error creating post:', error);
+      setMessage('❌ Error: Could not create the post. See console for details.');
+
+    } finally {
+      // Reset submitting state regardless of success or failure
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div style={{ padding: '20px', maxWidth: '600px', margin: 'auto', border: '1px solid #ccc', borderRadius: '8px' }}>
+      <h1>Add New Post</h1>
+      {/* Display submission message */}
+      {message && (
+        <p style={{ padding: '10px', border: '1px solid', borderRadius: '4px', backgroundColor: message.startsWith('✅') ? '#d4edda' : '#f8d7da', color: message.startsWith('✅') ? '#155724' : '#721c24' }}>
+          {message}
+        </p>
+      )}
+
+      <form onSubmit={handleSubmit}>
+        <div style={{ marginBottom: '15px' }}>
+          <label htmlFor="title" style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>Title:</label>
+          <input
+            id="title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+            style={{ width: '100%', padding: '8px', boxSizing: 'border-box', border: '1px solid #ddd', borderRadius: '4px' }}
+          />
+        </div>
+
+        <div style={{ marginBottom: '15px' }}>
+          <label htmlFor="body" style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>Body:</label>
+          <textarea
+            id="body"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            required
+            rows="5"
+            style={{ width: '100%', padding: '8px', boxSizing: 'border-box', border: '1px solid #ddd', borderRadius: '4px' }}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={isSubmitting} // Disable button while submitting
+          style={{
+            padding: '10px 15px',
+            backgroundColor: isSubmitting ? '#90a4ae' : '#007bff',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: isSubmitting ? 'not-allowed' : 'pointer',
+            fontWeight: 'bold'
+          }}
+        >
+          {isSubmitting ? 'Submitting...' : 'Create Post'}
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export default AddPost;
